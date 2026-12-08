@@ -35,4 +35,4 @@ jobs:
       - run: npm run check:pack
       - name: Audit production dependencies
         run: npm audit --omit=dev
-      - run: npm publish --access public --provenance
+      - run: npm publish --access public --provenance --tag alpha
