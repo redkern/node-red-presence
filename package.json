@@ -1,9 +1,16 @@
 {
   "name": "@redkern/node-red-presence",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0",
   "description": "Shared presence, dirty-tab visibility and soft claims for Node-RED editors",
   "license": "Apache-2.0",
   "author": "redkern",
+  "keywords": [
+    "node-red",
+    "node-red-plugin",
+    "presence",
+    "collaboration",
+    "redkern"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/redkern/node-red-presence.git"
@@ -26,7 +33,7 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22 || ^24 || >=26"
   },
   "node-red": {
     "version": ">=4.1.0 <6.0.0",
@@ -38,7 +45,6 @@
     "plugin.js",
     "plugin.html",
     "lib/",
-    "plugins/",
     "locales/",
     "docs/",
     "README.md",
@@ -51,9 +57,10 @@
     "test:integration": "node --unhandled-rejections=strict --test --test-concurrency=1 test/integration/*.test.js",
     "check:editor": "node scripts/check-editor.js",
     "check:pack": "node scripts/check-pack.js",
+    "check:node-red": "npx --yes --package=node-red-dev@0.1.6 node-red-dev validate --path .",
     "check:release": "node scripts/check-release.js",
     "verify:requirements": "node scripts/check-req-ids.js",
-    "check": "npm run check:editor && npm run verify:requirements && npm test && npm run test:integration && npm run check:pack"
+    "check": "npm run check:editor && npm run verify:requirements && npm test && npm run test:integration && npm run check:pack && npm run check:node-red"
   },
   "dependencies": {
     "@redkern/node-red-kit": "^1.5.1"

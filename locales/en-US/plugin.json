@@ -12,11 +12,15 @@
     "claim": "Claim tab",
     "release": "Release claim",
     "disabledReason": "Presence is disabled: configure adminAuth and sign in to the editor.",
+    "loadFailed": "Could not load presence data. Check your permissions and connection.",
+    "heartbeatFailed": "Presence heartbeat failed. Check your connection and permissions.",
     "alreadyClaimed": "This tab is already claimed",
     "claimFailed": "Could not claim the tab",
     "releaseFailed": "Could not release the claim",
-    "tabWarning": "This tab has work or a claim from another user.",
-    "firstChangeClaim": "This tab is claimed by __owner__; deploy only after coordination.",
+    "tabWarningDetails": "__owner__ has undeployed changes or a claim on __tab__ (since __time__).",
+    "firstChange": "__owner__ has undeployed work or a claim on this tab. Coordinate before deploying.",
+    "adminReleaseReason": "Why are you releasing another user's claim?",
+    "adminReleaseReasonRequired": "Enter a reason to release another user's claim.",
     "claimOverridden": "A deploy changed tab __tab__ under the claim of __owner__"
   }
 }

@@ -29,6 +29,16 @@ test('heartbeat ignores supplied name and normalizes dirty tabs', () => {
   assert.deepEqual(normalizeDirtyTabs(['a', 'a']).sort(), ['a']);
 });
 
+test('heartbeat rejects session ID reuse by another authenticated user', () => {
+  const state = createPresenceState({ now: () => 1000 });
+  state.heartbeat({ sessionId: 's1', user: { username: 'alice' } });
+  assert.throws(
+    () => state.heartbeat({ sessionId: 's1', user: { username: 'bob' } }),
+    (error) => error.code === 'SESSION_CONFLICT' && error.status === 409
+  );
+  assert.equal(state.snapshot().sessions[0].username, 'alice');
+});
+
 test('claim owner may renew, other owner gets CLAIMED', () => {
   const state = createPresenceState({ now: () => 1000, claimTtlMs: 1000 });
   const owner = { username: 'alice', displayName: 'Alice' };
@@ -72,7 +82,14 @@ test('release requires owner unless admin', () => {
     () => state.release('tab-1', { username: 'bob' }),
     (error) => error.code === 'FORBIDDEN' && error.status === 403
   );
-  assert.equal(state.release('tab-1', { username: 'bob' }, { admin: true }).released.ownerUsername, 'alice');
+  assert.throws(
+    () => state.release('tab-1', { username: 'bob' }, { admin: true }),
+    (error) => error.code === 'REASON_REQUIRED' && error.status === 400
+  );
+  assert.equal(
+    state.release('tab-1', { username: 'bob' }, { admin: true, reason: 'incident response' }).released.ownerUsername,
+    'alice'
+  );
 });
 
 test('only owner deploy releases claim; foreign deploy leaves it', () => {
@@ -94,6 +111,32 @@ test('claims expire and expired sessions are excluded', () => {
   assert.equal(state.snapshot().sessions.length, 0);
 });
 
+test('restored claims preserve their persisted expiration', () => {
+  let time = 100;
+  const state = createPresenceState({ now: () => time, claimTtlMs: 1000 });
+  state.restoreClaims([{
+    tab: 'tab-1',
+    owner: 'Alice',
+    ownerUsername: 'alice',
+    createdAt: 50,
+    expiresAt: 150
+  }]);
+  assert.equal(state.claims[0].expiresAt, 150);
+  time = 150;
+  assert.equal(state.snapshot().claims.length, 0);
+});
+
+test('state changes coalesce into one full snapshot per second', async () => {
+  const published = [];
+  const state = createPresenceState({ publish: (snapshot) => published.push(snapshot) });
+  state.heartbeat({ sessionId: 's1', activeTab: 'tab-1', user: { username: 'alice' } });
+  state.heartbeat({ sessionId: 's2', activeTab: 'tab-2', user: { username: 'bob' } });
+  await new Promise((resolve) => setTimeout(resolve, 1050));
+  assert.equal(published.length, 1);
+  assert.equal(published[0].sessions.length, 2);
+  state.close();
+});
+
 test('max sessions evicts oldest and normalizes 500 dirty IDs', () => {
   let time = 0;
   const state = createPresenceState({ now: () => time, maxSessions: 200, heartbeatMs: 30000 });
@@ -111,4 +154,6 @@ test('missing claims file is empty and invalid JSON fails clearly', async () => 
   await fs.mkdir(path.join(userDir, '.redkern-presence'), { recursive: true });
   await fs.writeFile(path.join(userDir, '.redkern-presence', 'claims.json'), '{bad');
   await assert.rejects(loadClaims(userDir), SyntaxError);
+  await fs.writeFile(path.join(userDir, '.redkern-presence', 'claims.json'), '{"claims":{}}');
+  await assert.rejects(loadClaims(userDir), /claims array/);
 });

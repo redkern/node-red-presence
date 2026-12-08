@@ -1,0 +1,26 @@
+{
+  "sidebar": {
+    "label": "Presence",
+    "refresh": "Оновити",
+    "users": "Користувачі",
+    "dirty": "Незадеплоєні зміни",
+    "claims": "Резервування",
+    "none": "Немає",
+    "noClaims": "Активних claims немає",
+    "noTab": "Немає активної вкладки",
+    "open": "Відкрити",
+    "claim": "Зарезервувати вкладку",
+    "release": "Зняти резерв",
+    "disabledReason": "Presence вимкнено: налаштуйте adminAuth і увійдіть у редактор.",
+    "loadFailed": "Не вдалося завантажити стан Presence. Перевірте права доступу та з'єднання.",
+    "heartbeatFailed": "Не вдалося надіслати heartbeat Presence. Перевірте з'єднання та права доступу.",
+    "alreadyClaimed": "Цю вкладку вже зайнято",
+    "claimFailed": "Не вдалося зайняти вкладку",
+    "releaseFailed": "Не вдалося зняти claim",
+    "tabWarningDetails": "У __owner__ є незадеплоєні зміни або claim на вкладці __tab__ (з __time__).",
+    "firstChange": "У __owner__ є незадеплоєна робота або claim на цій вкладці. Узгодьте зміни перед deploy.",
+    "adminReleaseReason": "Чому ви знімаєте резервування іншого користувача?",
+    "adminReleaseReasonRequired": "Вкажіть причину зняття резервування іншого користувача.",
+    "claimOverridden": "Розгортання змінило вкладку __tab__ під резервуванням __owner__"
+  }
+}

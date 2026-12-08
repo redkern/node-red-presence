@@ -10,8 +10,8 @@ for (const script of Array.from(html.matchAll(/<script type="text\/javascript">(
   if (/https?:\/\//.test(script) || /cdn\.|unpkg\.com|jsdelivr/.test(script)) errors.push('external resource is not allowed');
   if (/localStorage|sessionStorage/.test(script)) errors.push('browser storage is not used');
 }
-const en = JSON.parse(fs.readFileSync(path.join(root, 'plugins/locales/en-US/presence.json'), 'utf8'));
-const uk = JSON.parse(fs.readFileSync(path.join(root, 'plugins/locales/uk/presence.json'), 'utf8'));
+const en = JSON.parse(fs.readFileSync(path.join(root, 'locales/en-US/plugin.json'), 'utf8'));
+const uk = JSON.parse(fs.readFileSync(path.join(root, 'locales/uk/plugin.json'), 'utf8'));
 for (const catalog of [en, uk]) {
   if (!catalog.sidebar?.label) errors.push('missing sidebar label');
 }

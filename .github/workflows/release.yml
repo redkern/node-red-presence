@@ -28,11 +28,12 @@ jobs:
         env:
           ALLOW_PRERELEASE: '1'
           GITHUB_REF_NAME: ${{ github.ref_name }}
-      - run: npm test
-      - run: npm run test:integration
-      - run: npm run check:editor
-      - run: npm run verify:requirements
-      - run: npm run check:pack
+      - run: npm run check
       - name: Audit production dependencies
         run: npm audit --omit=dev
-      - run: npm publish --access public --provenance --tag alpha
+      - name: Determine npm dist-tag
+        id: npm-tag
+        run: |
+          tag="$(node -e 'const match = require("./package.json").version.match(/-(alpha|beta|rc)\.\d+$/); process.stdout.write(match ? match[1] : "latest")')"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - run: npm publish --access public --provenance --tag "${{ steps.npm-tag.outputs.tag }}"

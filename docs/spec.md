@@ -1,6 +1,6 @@
 # ТЗ: @redkern/node-red-presence
 
-Статус: чернетка (2026-12-08, Yehor Roshcha). Формат як у ТЗ інших пакетів redkern, вимоги `PRS-*`.
+Статус: підготовка 1.0.0; командна перевірка на dev-master ще потрібна. Формат як у ТЗ інших пакетів redkern, вимоги `PRS-*`.
 
 ## 1. Мета
 
@@ -34,7 +34,7 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 | --- | --- | --- |
 | `REDKERN_PRESENCE_ENABLED` | `true` | Вимикає плагін |
 | `REDKERN_PRESENCE_CLAIM_TTL_HOURS` | `4` | TTL claim-у, 1-24 |
-| `REDKERN_PRESENCE_MODE` | `warn` | `warn` або `enforce` (лише якщо spike підтвердить точку перехоплення deploy, розділ 11) |
+| `REDKERN_PRESENCE_MODE` | `warn` | У 1.0.0 доступний лише `warn`; `enforce` відкладено до підтвердження pre-deploy hook |
 
 - PRS-CFG-1. Без adminAuth у settings.js плагін не реєструє роути, sidebar показує причину. *Перевірка:* integration.
 
@@ -56,7 +56,7 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 - PRS-CL-1. `POST /redkern/presence/claim { tab, reason, ticket? }` ставить claim; на tab один claim. Повторний claim
   власником продовжує TTL; claim на чужий tab дає 409 `CLAIMED` з власником. *Перевірка:* unit.
 - PRS-CL-2. Claim знімається вручну (`DELETE`), після deploy власника, що містить зміни в цьому tab-і (за опцією,
-  дефолт увімкнено), або за TTL. Користувач із правом `redkern.presence.admin` може зняти чужий claim з причиною.
+  дефолт увімкнено), або за TTL. Користувач із правом `redkern.presence.admin` може зняти чужий claim з обов'язковою причиною.
   *Перевірка:* unit, integration.
 - PRS-CL-3. Claims зберігаються в `<userDir>/.redkern-presence/claims.json` (атомарний запис), щоб пережити рестарт
   master; сесії присутності не зберігаються. Файл поза проєктом, у Git не потрапляє. *Перевірка:* integration.
@@ -98,13 +98,15 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 5. Claim переживає рестарт master; сесії ні.
 6. Без adminAuth плагін вимкнений, роутів немає.
 
-## 11. Spike перед alpha.1
+## 11. Spike перед alpha.1 — результат
 
-1. Чи є в NR 4.1/5.x runtime hook перед застосуванням deploy (`preDeploy` або аналог) для PRS-WARN-4; якщо ні,
-   чи можна надійно обгорнути action `core:deploy-flows` у редакторі.
-2. Чи доступна плагіну подія `flows.set` audit-логу з іменем користувача.
-3. Надійна ознака «змінена нода» в `RED.nodes` для PRS-HB-3 (поле `changed`, переміщення, видалення).
-4. Ідентифікатор DOM-елемента tab-а на обох версіях для PRS-UI-2.
+1. `flows:starting` виникає після прийняття deploy, тому це не pre-deploy hook. Безпечного runtime hook для
+   відхилення deploy не підтверджено; обгортання `core:deploy-flows` не використовується. `enforce` не входить у 1.0.0.
+2. Audit-подія `flows.set` доступна через `RED.log.addHandler` і містить `req.user`; користувач зіставляється з
+   наступним `flows:starting` за типом deploy.
+3. Перевірено `node.changed`, `workspace.changed`, базове порівняння ID/`z` для доданих, видалених і переміщених нод.
+4. Tab DOM IDs залежать від внутрішньої структури редактора; опційні позначки на tab bar не використовуються.
+   Основний інтерфейс і попередження реалізовані в sidebar та над canvas.
 
 ## 12. Етапи
 
@@ -113,12 +115,13 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 | 1.0.0-alpha.1 | heartbeat, присутність, sidebar |
 | 1.0.0-beta.1 | незадеплоєні зміни, claims, банери, PRS-WARN-3 |
 | 1.0.0-rc.1 | перевірка командою на dev-master |
-| 1.0.0 | продакшн-реліз, `warn` |
-| 1.1.0 | `enforce`, якщо spike підтвердив |
+| 1.0.0 | після командної перевірки: scope вимог, перевірки NR 4.1/5.x, режим `warn` |
+| 1.1.0 | `enforce`, лише якщо з'явиться підтверджений pre-deploy hook |
 
 ## 13. Відступи (KIT-NR-17)
 
-Поки немає.
+Адміністративне зняття claim-а додатково перевіряє scope токена через middleware
+`RED.auth.needsPermission` перед маршрутом kit: kit не передає scope в обробник.
 
 ## 14. Відкриті питання
 
