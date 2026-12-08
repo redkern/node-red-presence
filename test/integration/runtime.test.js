@@ -70,16 +70,31 @@ async function invoke(routes, method, path, request, middleware = new Map()) {
   response.status = (code) => { response.statusCode = code; return response; };
   response.setHeader = () => {};
   response.type = () => response;
-  response.send = (body) => { response.body = body; response.headersSent = true; response.writableEnded = true; };
-  response.json = (body) => { response.body = body; response.headersSent = true; response.writableEnded = true; };
-  response.destroy = () => { response.destroyed = true; };
+  response.send = (body) => {
+    response.body = body;
+    response.headersSent = true;
+    response.writableEnded = true;
+    response.emit('finish');
+  };
+  response.json = response.send;
+  response.destroy = () => { response.destroyed = true; response.emit('close'); };
   response.once = EventEmitter.prototype.once.bind(response);
   response.removeListener = EventEmitter.prototype.removeListener.bind(response);
   const finalHandler = handlers[handlers.length - 1];
   const guard = middleware.get(path);
-  if (guard) guard(request, response, () => finalHandler(request, response));
-  else finalHandler(request, response);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  let timer;
+  const completed = new Promise((resolve, reject) => {
+    response.once('finish', resolve);
+    response.once('close', () => reject(new Error(`${method} ${path} response was destroyed`)));
+    timer = setTimeout(() => reject(new Error(`${method} ${path} did not respond`)), 5000);
+  });
+  try {
+    if (guard) guard(request, response, () => finalHandler(request, response));
+    else finalHandler(request, response);
+    await completed;
+  } finally {
+    clearTimeout(timer);
+  }
   return response;
 }
 
@@ -133,15 +148,17 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
   });
   assert.equal(conflictingClaim.statusCode, 409);
   assert.match(conflictingClaim.body.error, /Alice/);
-  await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal((await loadClaims(userDir)).length, 1);
+  runtime.close();
 
   const second = fakeRED({ userDir });
   const restarted = start(second.RED);
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(restarted.presence.claims.length, 1);
-  assert.equal(restarted.presence.claims[0].ownerUsername, 'alice');
-  runtime.close();
+  const snapshot = await invoke(second.routes, 'GET', '/redkern/presence/snapshot', {
+    user: { username: 'alice', permissions: ['redkern.presence.read'] }
+  });
+  assert.equal(snapshot.statusCode, 200);
+  assert.equal(snapshot.body.claims.length, 1);
+  assert.equal(snapshot.body.claims[0].ownerUsername, 'alice');
   restarted.close();
 });
 
