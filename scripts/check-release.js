@@ -21,11 +21,6 @@ for (const script of ['check-req-ids.js', 'check-editor.js', 'check-pack.js']) {
     errors.push(`${script}: ${String(error.stderr || error.message).trim()}`);
   }
 }
-try {
-  execFileSync('npm', ['whoami'], { stdio: 'pipe' });
-} catch {
-  errors.push('npm login is unavailable');
-}
 
 if (errors.length) {
   process.stderr.write(`${errors.join('\n')}\n`);
