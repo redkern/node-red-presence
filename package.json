@@ -56,7 +56,7 @@
     "check": "npm run check:editor && npm run verify:requirements && npm test && npm run test:integration && npm run check:pack"
   },
   "dependencies": {
-    "@redkern/node-red-kit": "^1.5.0"
+    "@redkern/node-red-kit": "^1.5.1"
   },
   "devDependencies": {
     "node-red": "^5.0.9",

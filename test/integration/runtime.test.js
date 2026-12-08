@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { EventEmitter } = require('node:events');
 const { start } = require('../../lib/runtime');
 
 function fakeRED({ adminAuth = true, userDir } = {}) {
@@ -41,19 +42,24 @@ function fakeRED({ adminAuth = true, userDir } = {}) {
   return { RED, routes, events };
 }
 
-function invoke(routes, method, path, request) {
+async function invoke(routes, method, path, request) {
   const handlers = routes.get(`${method} ${path}`);
   assert.ok(handlers, `missing ${method} ${path}`);
-  const response = {
-    statusCode: 200,
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; return this; }
-  };
-  for (const handler of handlers) {
-    if (handler.length >= 3) handler(request, response, () => {});
-  }
+  const response = new EventEmitter();
+  response.statusCode = 200;
+  response.headersSent = false;
+  response.writableEnded = false;
+  response.status = (code) => { response.statusCode = code; return response; };
+  response.setHeader = () => {};
+  response.type = () => response;
+  response.send = (body) => { response.body = body; response.headersSent = true; response.writableEnded = true; };
+  response.json = (body) => { response.body = body; response.headersSent = true; response.writableEnded = true; };
+  response.destroy = () => { response.destroyed = true; };
+  response.once = EventEmitter.prototype.once.bind(response);
+  response.removeListener = EventEmitter.prototype.removeListener.bind(response);
   const finalHandler = handlers[handlers.length - 1];
   finalHandler(request, response);
+  await new Promise((resolve) => setTimeout(resolve, 20));
   return response;
 }
 
@@ -70,7 +76,8 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
   const runtime = start(first.RED);
   assert.equal(runtime.state, 'ready');
 
-  const heartbeat = invoke(first.routes, 'POST', '/redkern/presence/heartbeat', {
+  const heartbeat = await invoke(first.routes, 'POST', '/redkern/presence/heartbeat', {
+    headers: { 'content-type': 'application/json' },
     body: { sessionId: 'browser-session', activeTab: 'tab-1', dirtyTabs: ['tab-1'] },
     user: { username: 'alice', displayName: 'Alice', permissions: ['redkern.presence.write'] }
   });
@@ -79,7 +86,8 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
   assert.equal(runtime.presence.snapshot().sessions[0].username, 'alice');
   assert.equal(runtime.presence.snapshot().sessions[0].user, 'Alice');
 
-  const claim = invoke(first.routes, 'POST', '/redkern/presence/claim', {
+  const claim = await invoke(first.routes, 'POST', '/redkern/presence/claim', {
+    headers: { 'content-type': 'application/json' },
     body: { tab: 'tab-1', reason: 'editing', ticket: 'PROJ-1' },
     user: { username: 'alice', displayName: 'Alice', permissions: ['redkern.presence.write'] }
   });

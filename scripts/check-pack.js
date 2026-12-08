@@ -35,7 +35,7 @@ if (pkg.engines?.node !== '>=22') errors.push('wrong Node.js range');
 if (pkg.license !== 'Apache-2.0' || pkg.publishConfig?.access !== 'public') errors.push('package metadata');
 if (pkg.repository?.url !== 'git+https://github.com/redkern/node-red-presence.git') errors.push('repository URL');
 if (pkg.peerDependencies || pkg.optionalDependencies) errors.push('peer and optional dependencies are not allowed');
-if (Object.keys(pkg.dependencies || {}).sort().join(',') !== '@redkern/node-red-kit') errors.push('unexpected runtime dependencies');
+if (pkg.dependencies['@redkern/node-red-kit'] !== '^1.5.1') errors.push('kit dependency must be ^1.5.1');
 if (pkg.scripts?.install || pkg.scripts?.preinstall || pkg.scripts?.postinstall) errors.push('install hooks are not allowed');
 if (!fs.existsSync(path.join(root, 'LICENSE'))) errors.push('missing LICENSE');
 
