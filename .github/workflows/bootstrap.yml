@@ -1,0 +1,37 @@
+name: npm bootstrap
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-bootstrap:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.3
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@12.2.0
+      - name: Prepare bootstrap package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = "1.0.0-alpha.1"
+          work="$(mktemp -d)"
+          npm pack --ignore-scripts --pack-destination "$work"
+          mkdir "$work/unpacked"
+          tar -xzf "$work/redkern-node-red-presence-1.0.0-alpha.1.tgz" -C "$work/unpacked"
+          npm pkg set version=0.0.0-stage --prefix "$work/unpacked/package"
+          npm pkg delete publishConfig.provenance --prefix "$work/unpacked/package"
+          echo "BOOTSTRAP_PACKAGE=$work/unpacked/package" >> "$GITHUB_ENV"
+      - name: Publish bootstrap version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: npm publish "$BOOTSTRAP_PACKAGE" --access public --tag bootstrap
