@@ -31,7 +31,8 @@ prefix, for example `redkernPresenceClaimTtlHours`.
 - Each authenticated editor tab sends a heartbeat every 10 seconds, including
   its active tab and IDs of tabs with undeployed changes.
 - Sessions expire after 30 seconds without a heartbeat and are held in memory
-  only. At most 200 sessions are retained.
+  only. The coalesced snapshot reaches other editors up to one second later,
+  plus network and browser scheduling delay. At most 200 sessions are retained.
 - The runtime publishes coalesced full snapshots on `redkern/presence`.
 - The sidebar shows active users, undeployed changes, and claims. It warns when
   opening or first editing a tab with another user's undeployed changes or claim.

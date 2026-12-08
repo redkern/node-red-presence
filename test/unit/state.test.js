@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { performance } = require('node:perf_hooks');
 const {
   normalizeDirtyTabs,
   createPresenceState,
@@ -135,6 +136,26 @@ test('state changes coalesce into one full snapshot per second', async () => {
   assert.equal(published.length, 1);
   assert.equal(published[0].sessions.length, 2);
   state.close();
+});
+
+test('session expiry is published promptly after the most recent heartbeat', async () => {
+  const published = [];
+  const state = createPresenceState({ heartbeatMs: 1200, publish: (snapshot) => published.push({ at: Date.now(), monotonic: performance.now(), snapshot }) });
+  try {
+    state.heartbeat({ sessionId: 's1', user: { username: 'alice' } });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const renewedAt = Date.now();
+    state.heartbeat({ sessionId: 's1', user: { username: 'alice' } });
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    assert.equal(published[0].snapshot.sessions.length, 1);
+    const expired = published.find((entry) => entry.snapshot.sessions.length === 0);
+    assert.ok(expired, 'an expiration snapshot was published without a subsequent request');
+    assert.ok(expired.at - renewedAt >= 1200, 'renewed session expired too early');
+    assert.ok(expired.at - renewedAt < 2200, 'expiration was not published promptly');
+    assert.ok(expired.monotonic - published[0].monotonic >= 990, 'snapshots were not rate-limited');
+  } finally {
+    state.close();
+  }
 });
 
 test('max sessions evicts oldest and normalizes 500 dirty IDs', () => {
