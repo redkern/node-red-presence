@@ -1,0 +1,65 @@
+{
+  "name": "@redkern/node-red-presence",
+  "version": "1.0.0-alpha.1",
+  "description": "Shared presence, dirty-tab visibility and soft claims for Node-RED editors",
+  "license": "Apache-2.0",
+  "author": "redkern",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/redkern/node-red-presence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/redkern/node-red-presence/issues"
+  },
+  "homepage": "https://github.com/redkern/node-red-presence#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "redkern": {
+    "reqPrefix": "PRS"
+  },
+  "type": "commonjs",
+  "main": "./plugin.js",
+  "exports": {
+    ".": "./plugin.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "node-red": {
+    "version": ">=4.1.0 <6.0.0",
+    "plugins": {
+      "redkern-presence": "plugin.js"
+    }
+  },
+  "files": [
+    "plugin.js",
+    "plugin.html",
+    "lib/",
+    "plugins/",
+    "locales/",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --unhandled-rejections=strict --test test/unit/*.test.js",
+    "test:integration": "node --unhandled-rejections=strict --test --test-concurrency=1 test/integration/*.test.js",
+    "check:editor": "node scripts/check-editor.js",
+    "check:pack": "node scripts/check-pack.js",
+    "check:release": "node scripts/check-release.js",
+    "verify:requirements": "node scripts/check-req-ids.js",
+    "check": "npm run check:editor && npm run verify:requirements && npm test && npm run test:integration && npm run check:pack"
+  },
+  "dependencies": {
+    "@redkern/node-red-kit": "^1.5.0"
+  },
+  "devDependencies": {
+    "node-red": "^5.0.9",
+    "node-red-node-test-helper": "0.3.6"
+  }
+}

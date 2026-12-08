@@ -1,0 +1,22 @@
+{
+  "sidebar": {
+    "label": "Presence",
+    "refresh": "Refresh",
+    "users": "Users",
+    "dirty": "Un-deployed changes",
+    "claims": "Claims",
+    "none": "None",
+    "noClaims": "No active claims",
+    "noTab": "No active tab",
+    "open": "Open",
+    "claim": "Claim tab",
+    "release": "Release claim",
+    "disabledReason": "Presence is disabled: configure adminAuth and sign in to the editor.",
+    "alreadyClaimed": "This tab is already claimed",
+    "claimFailed": "Could not claim the tab",
+    "releaseFailed": "Could not release the claim",
+    "tabWarning": "This tab has work or a claim from another user.",
+    "firstChangeClaim": "This tab is claimed by __owner__; deploy only after coordination.",
+    "claimOverridden": "A deploy changed tab __tab__ under the claim of __owner__"
+  }
+}
