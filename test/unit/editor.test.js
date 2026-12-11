@@ -6,6 +6,25 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('sidebar footer uses responsive wrapping and theme-aware primary styling', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../plugin.html'), 'utf8');
+
+  assert.match(html, /\.redkern-presence-sb-footer \{[^}]*flex-wrap: wrap;/);
+  assert.match(html, /\.redkern-presence-sb-footer-status \{[^}]*overflow-wrap: anywhere;/);
+  assert.match(html, /\.redkern-presence-sb-footer button \{[^}]*white-space: normal;/);
+  assert.doesNotMatch(html, /\.redkern-presence-sb-primary \{[^}]*#[0-9a-f]{3,8}/i);
+  assert.match(html, /class="red-ui-button red-ui-button-small primary redkern-presence-sb-primary"/);
+});
+
+test('presence renders a yellow conflict banner and flow lock markers', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../plugin.html'), 'utf8');
+
+  assert.match(html, /redkern-presence-banner/);
+  assert.match(html, /function updateWarningBanner\(\)/);
+  assert.match(html, /redkern-presence-flow-lock/);
+  assert.match(html, /function updateFlowMarkers\(\)/);
+});
+
 test('adding a node to a conflicted tab sends a dirty heartbeat and warns once', () => {
   const html = fs.readFileSync(path.join(__dirname, '../../plugin.html'), 'utf8');
   const script = html.match(/<script type="text\/javascript">([\s\S]*?)<\/script>/)[1];
@@ -17,7 +36,8 @@ test('adding a node to a conflicted tab sends a dirty heartbeat and warns once',
   const timers = [];
   const element = {};
   for (const method of ['appendTo', 'text', 'attr', 'hide', 'show', 'insertBefore', 'prependTo', 'on',
-    'empty', 'addClass', 'toggleClass', 'prop', 'children', 'parent', 'css']) element[method] = () => element;
+    'empty', 'addClass', 'removeClass', 'toggleClass', 'prop', 'children', 'parent', 'css',
+    'find', 'remove', 'first']) element[method] = () => element;
   element.length = 1;
   const $ = () => element;
   $.getJSON = () => ({

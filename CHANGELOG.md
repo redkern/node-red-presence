@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-11
+
+- Fix the Presence footer on narrow sidebar widths and use Node-RED theme-aware primary button styling.
+- Restore the yellow conflict banner for foreign undeployed changes and claims.
+- Add lock markers to affected flow tabs.
+
 ## 1.1.0 - 2026-12-11
 
 - Redesign the Presence sidebar with editor cards, claim details, and streamlined claim actions.

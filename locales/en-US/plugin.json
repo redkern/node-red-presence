@@ -49,6 +49,8 @@
     "firstChange": "__owner__ has undeployed work or a claim on this tab. Coordinate before deploying.",
     "adminReleaseReason": "Why are you releasing another user's claim?",
     "adminReleaseReasonRequired": "Enter a reason to release another user's claim.",
-    "claimOverridden": "A deploy changed tab __tab__ under the claim of __owner__"
+    "claimOverridden": "A deploy changed tab __tab__ under the claim of __owner__",
+    "anotherEditor": "another editor",
+    "dirtyBy": "undeployed changes by __owner__"
   }
 }

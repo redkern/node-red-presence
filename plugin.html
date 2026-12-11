@@ -30,10 +30,10 @@
 .redkern-presence-sb-claim-time { color: var(--red-ui-secondary-text-color); font-size: 0.78em; font-weight: 400; white-space: nowrap; }
 .redkern-presence-sb-claim-detail { margin-top: 3px; font-size: 0.82em; line-height: 1.35; overflow-wrap: anywhere; }
 .redkern-presence-sb-claim-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.redkern-presence-sb-footer { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--red-ui-secondary-border-color); background: var(--red-ui-secondary-background); }
-.redkern-presence-sb-footer-status { flex: 1; min-width: 0; color: var(--red-ui-secondary-text-color); font-size: 0.8em; line-height: 1.3; }
+.redkern-presence-sb-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--red-ui-secondary-border-color); background: var(--red-ui-secondary-background); }
+.redkern-presence-sb-footer-status { flex: 1 1 180px; min-width: 0; color: var(--red-ui-primary-text-color); font-size: 0.82em; line-height: 1.35; overflow-wrap: anywhere; }
 .redkern-presence-sb-footer-status b { color: var(--red-ui-primary-text-color); }
-.redkern-presence-sb-primary { border-color: #4a5562 !important; background: #4a5562 !important; color: #fff !important; }
+.redkern-presence-sb-footer button { flex: 0 1 auto; max-width: 100%; min-height: 28px; margin-left: auto; white-space: normal; }
 .redkern-presence-sb-modal { min-width: 280px; max-width: 420px; }
 .redkern-presence-sb-modal-title { margin: 0 0 12px; font-size: 1.05em; }
 .redkern-presence-sb-form-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; margin: 8px 0; }
@@ -43,7 +43,9 @@
 .redkern-presence-sb-hours { display: flex; gap: 4px; }
 .redkern-presence-sb-hours label { display: flex; align-items: center; gap: 3px; padding: 3px 5px; border: 1px solid var(--red-ui-secondary-border-color); border-radius: 3px; font-size: 0.85em; }
 .redkern-presence-sb-disabled { display: none; padding: 6px; background: #fff3cd; color: #664d03; }
-.redkern-presence-banner { padding: 7px 12px; border-bottom: 1px solid #e0a800; background: #fff3cd; color: #664d03; font-weight: 600; }
+.redkern-presence-banner { box-sizing: border-box; width: 100%; padding: 7px 12px; border-bottom: 1px solid #e0a800; background: #fff3cd; color: #664d03; font-weight: 600; line-height: 1.35; }
+.redkern-presence-flow-lock { display: inline-flex; align-items: center; margin-right: 5px; color: #8a5a00; }
+.redkern-presence-flow-lock i { font-size: 0.9em; }
 .redkern-presence-folder { margin: 5px 0 2px; color: var(--red-ui-secondary-text-color); font-size: 0.88em; font-weight: 600; }
 </style>
 
@@ -134,10 +136,9 @@
             const reason = $('<div class="redkern-presence-sb-disabled"></div>').appendTo(content);
             const footer = $('<div class="redkern-presence-sb-footer"></div>').appendTo(content);
             const banner = $('<div class="redkern-presence-banner" role="status" aria-live="polite"></div>').hide();
-            const workspace = $("#red-ui-workspace");
             const canvas = $("#red-ui-workspace-chart");
             if (canvas.length) banner.insertBefore(canvas);
-            else if (workspace.length) banner.prependTo(workspace);
+            else $("#red-ui-workspace").prepend(banner);
             let visible = false;
 
             RED.sidebar.addTab({
@@ -158,6 +159,7 @@
             RED.comms.subscribe("redkern/presence", function (_topic, data) {
                 if (data && (Array.isArray(data.sessions) || Array.isArray(data.claims))) snapshot = data;
                 updateWarningBanner();
+                updateFlowMarkers();
                 if (visible) render();
             });
             RED.comms.subscribe("redkern/presence/deploy", function (_topic, data) {
@@ -173,6 +175,7 @@
                         presenceUnavailable = false;
                         reason.hide();
                         updateWarningBanner();
+                        updateFlowMarkers();
                         render();
                         startHeartbeat();
                     })
@@ -288,11 +291,12 @@
                     $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("release"))
                         .prop("disabled", !canClaim()).appendTo(footer).on("click", function () { releaseClaim(active); });
                 } else {
-                    $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-primary"></button>')
+                    $('<button type="button" class="red-ui-button red-ui-button-small primary redkern-presence-sb-primary"></button>')
                         .text(t("claimThisTab")).prop("disabled", !canClaim() || !active || !!activeClaim)
                         .appendTo(footer).on("click", claimActive);
                 }
                 updateWarningBanner();
+                updateFlowMarkers();
             }
 
             function initials(name) {
@@ -340,6 +344,29 @@
                 const label = workspacesLabel(tab);
                 const time = conflict.at ? new Date(conflict.at).toLocaleTimeString() : "";
                 banner.text(t("tabWarningDetails", { owner: conflict.owner, tab: label, time: time })).show();
+            }
+
+            function updateFlowMarkers() {
+                RED.nodes.eachWorkspace(function (workspace) {
+                    if (!workspace || !workspace.id) return;
+                    const tabId = "#red-ui-tab-" + String(workspace.id).replace(/\./g, "-");
+                    const tabElement = $(tabId);
+                    tabElement.find(".redkern-presence-flow-lock").remove();
+                    tabElement.removeClass("redkern-presence-flow-claimed");
+                    const claim = (snapshot.claims || []).find(function (item) { return item.tab === workspace.id; });
+                    const foreign = (snapshot.sessions || []).some(function (session) {
+                        return session.username !== userName() &&
+                            Array.isArray(session.dirtyTabs) &&
+                            session.dirtyTabs.indexOf(workspace.id) >= 0;
+                    });
+                    if (!claim && !foreign) return;
+                    tabElement.addClass("redkern-presence-flow-claimed");
+                    const label = tabElement.find(".red-ui-tab-label").first();
+                    const owner = claim ? claim.owner : t("anotherEditor");
+                    $('<span class="redkern-presence-flow-lock"><i class="fa fa-lock"></i></span>')
+                        .attr("title", claim ? t("claimedBy", { owner: owner }) : t("dirtyBy", { owner: owner }))
+                        .prependTo(label);
+                });
             }
 
             function ttl(expiresAt) {
@@ -467,11 +494,13 @@
                 sessionId = null;
                 stopHeartbeat();
                 updateWarningBanner();
+                updateFlowMarkers();
             });
 
             RED.events.on("workspace:change", function () {
                 heartbeat();
                 updateWarningBanner();
+                updateFlowMarkers();
                 if (visible) render();
             });
             function onEditorChange() {
@@ -486,6 +515,7 @@
                     }
                 }
                 updateWarningBanner();
+                updateFlowMarkers();
                 if (visible) render();
             }
             let editorChangeTimer = null;
@@ -504,6 +534,7 @@
             RED.events.on("flows:loaded", function () {
                 captureBaseline();
                 heartbeat();
+                updateFlowMarkers();
             });
             function workspacesLabel(tab) {
                 let label = tab;
