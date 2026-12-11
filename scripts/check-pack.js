@@ -12,7 +12,7 @@ const files = out[0].files.map((file) => file.path);
 const errors = [];
 const allowed = [
   /^lib\//,
-  /^locales\/(?:en-US|uk)\//,
+  /^locales\/en-US\//,
   /^docs\/spec\.md$/,
   /^(README|CHANGELOG)\.md$/,
   /^LICENSE$/,
@@ -26,7 +26,7 @@ for (const file of files) {
   if (!allowed.some((pattern) => pattern.test(file))) errors.push(`file not allowed in tarball: ${file}`);
   if (/(^|\/)(node_modules|\.git|coverage|reports)(\/|$)|\.env/.test(file)) errors.push(`forbidden file: ${file}`);
 }
-for (const required of ['plugin.js', 'plugin.html', 'lib/runtime.js', 'lib/state.js', 'locales/en-US/plugin.json', 'locales/uk/plugin.json', 'LICENSE', 'package.json']) {
+for (const required of ['plugin.js', 'plugin.html', 'lib/runtime.js', 'lib/state.js', 'locales/en-US/plugin.json', 'LICENSE', 'package.json']) {
   if (!files.includes(required)) errors.push(`missing ${required}`);
 }
 if (pkg.name !== '@redkern/node-red-presence') errors.push('wrong package name');

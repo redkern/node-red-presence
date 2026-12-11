@@ -17,7 +17,7 @@ test('adding a node to a conflicted tab sends a dirty heartbeat and warns once',
   const timers = [];
   const element = {};
   for (const method of ['appendTo', 'text', 'attr', 'hide', 'show', 'insertBefore', 'prependTo', 'on',
-    'empty', 'addClass', 'prop', 'children', 'parent']) element[method] = () => element;
+    'empty', 'addClass', 'toggleClass', 'prop', 'children', 'parent', 'css']) element[method] = () => element;
   element.length = 1;
   const $ = () => element;
   $.getJSON = () => ({

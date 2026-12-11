@@ -11,14 +11,10 @@ for (const script of Array.from(html.matchAll(/<script type="text\/javascript">(
   if (/localStorage|sessionStorage/.test(script)) errors.push('browser storage is not used');
 }
 const en = JSON.parse(fs.readFileSync(path.join(root, 'locales/en-US/plugin.json'), 'utf8'));
-const uk = JSON.parse(fs.readFileSync(path.join(root, 'locales/uk/plugin.json'), 'utf8'));
-for (const catalog of [en, uk]) {
-  if (!catalog.sidebar?.label) errors.push('missing sidebar label');
-}
+if (!en.sidebar?.label) errors.push('missing sidebar label');
 const used = new Set(Array.from(html.matchAll(/\bt\("([A-Za-z0-9_.]+)"/g)).map((match) => match[1]));
 function lookup(obj, key) { return key.split('.').reduce((node, part) => node && node[part], obj); }
 for (const key of used) if (lookup(en.sidebar, key) === undefined) errors.push(`missing en-US key sidebar.${key}`);
-for (const key of used) if (lookup(uk.sidebar, key) === undefined) errors.push(`missing uk key sidebar.${key}`);
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;

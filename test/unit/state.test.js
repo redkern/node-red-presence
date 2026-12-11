@@ -55,6 +55,20 @@ test('claim owner may renew, other owner gets CLAIMED', () => {
   );
 });
 
+test('claims accept a bounded per-claim TTL and retain configured default when omitted', () => {
+  const now = 1000;
+  const state = createPresenceState({ now: () => now, claimTtlMs: 6 * 60 * 60 * 1000 });
+  const user = { username: 'alice' };
+  assert.equal(state.claim({ tab: 'tab-1', ttlHours: 1, user }).expiresAt, now + 60 * 60 * 1000);
+  assert.equal(state.claim({ tab: 'tab-2', user }).expiresAt, now + 6 * 60 * 60 * 1000);
+  for (const ttlHours of [0, 25, 1.5, '4']) {
+    assert.throws(
+      () => state.claim({ tab: `tab-${ttlHours}`, ttlHours, user }),
+      (error) => error.code === 'INVALID_TTL' && error.status === 400
+    );
+  }
+});
+
 test('expired sessions disappear and oldest session is evicted', () => {
   let time = 0;
   const state = createPresenceState({ now: () => time, heartbeatMs: 30, maxSessions: 2 });

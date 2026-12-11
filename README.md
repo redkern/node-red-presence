@@ -36,9 +36,10 @@ prefix, for example `redkernPresenceClaimTtlHours`.
 - The runtime publishes coalesced full snapshots on `redkern/presence`.
 - The sidebar shows active users, undeployed changes, and claims. It warns when
   opening or first editing a tab with another user's undeployed changes or claim.
-- Claims are soft coordination signals: they do not block deploys. A claim
-  expires after its configured TTL, can be released by its owner, and is
-  released after its owner's deploy changes that tab.
+- Claims are soft coordination signals: they do not block deploys. The editor
+  offers claim lifetimes of 1, 4, 8, or 24 hours; API requests without a
+  lifetime use the configured TTL. A claim can be released by its owner and
+  is released after its owner's deploy changes that tab.
 - A deploy that changes another user's claimed tab is logged as
   `CLAIM_OVERRIDDEN` and notifies the claim owner in the editor.
 - Only usernames, tab IDs, claim metadata, and timestamps are shared. Flow

@@ -1,6 +1,6 @@
 {
   "name": "@redkern/node-red-presence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shared presence, dirty-tab visibility and soft claims for Node-RED editors",
   "license": "Apache-2.0",
   "author": "redkern",

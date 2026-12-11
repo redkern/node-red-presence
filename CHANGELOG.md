@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-11
+
+- Redesign the Presence sidebar with editor cards, claim details, and streamlined claim actions.
+- Allow claims to use a per-claim lifetime of 1, 4, 8, or 24 hours.
+- Keep the editor interface in English only.
+
 ## 1.0.0 - 2026-12-08
 
 - Complete heartbeat, dirty-tab tracking, presence sidebar, and persistent soft claims.

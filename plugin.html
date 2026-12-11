@@ -1,15 +1,47 @@
 <style>
 .redkern-presence-sb { height: 100%; display: flex; flex-direction: column; }
-.redkern-presence-sb-head { display: flex; align-items: center; gap: 6px; padding: 6px; border-top: 3px solid #F5C6D8; background: var(--red-ui-secondary-background); }
-.redkern-presence-sb-head b { flex: 1; }
-.redkern-presence-sb-body { flex: 1; overflow: auto; padding: 4px 6px; }
-.redkern-presence-sb-section { margin: 8px 0 3px; }
-.redkern-presence-sb-row { display: flex; align-items: center; gap: 5px; min-height: 26px; border-bottom: 1px solid var(--red-ui-secondary-border-color); }
-.redkern-presence-sb-dot { width: 9px; height: 9px; border-radius: 50%; background: #999; }
-.redkern-presence-sb-dot.active { background: #5a8; }
-.redkern-presence-sb-sub, .redkern-presence-sb-disabled { color: var(--red-ui-secondary-text-color); font-size: 0.88em; }
-.redkern-presence-sb-actions { display: flex; gap: 4px; margin-top: 8px; }
-.redkern-presence-sb-reveal { margin-left: auto; }
+.redkern-presence-sb-summary { padding: 8px; border-bottom: 1px solid var(--red-ui-secondary-border-color); }
+.redkern-presence-sb-summary-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-weight: 600; }
+.redkern-presence-sb-summary-title { white-space: nowrap; }
+.redkern-presence-sb-count { margin-left: auto; color: var(--red-ui-secondary-text-color); font-size: 0.85em; font-weight: 400; }
+.redkern-presence-sb-mode { padding: 2px 6px; border-radius: 10px; background: #f3ead0; color: #70520b; font-size: 0.78em; font-weight: 500; }
+.redkern-presence-sb-refresh { flex: 0 0 auto; }
+.redkern-presence-sb-privacy { margin-top: 5px; color: var(--red-ui-secondary-text-color); font-size: 0.82em; line-height: 1.35; }
+.redkern-presence-sb-body { flex: 1; min-height: 0; overflow: auto; padding: 2px 8px 8px; }
+.redkern-presence-sb-section { margin: 10px 0 5px; font-weight: 600; }
+.redkern-presence-sb-users { margin: 0 -8px; }
+.redkern-presence-sb-user { display: flex; gap: 8px; padding: 7px 8px; border-bottom: 1px solid var(--red-ui-secondary-border-color); }
+.redkern-presence-sb-user.current { border-left: 3px solid #d5ab36; background: var(--red-ui-secondary-background); }
+.redkern-presence-sb-avatar { width: 22px; height: 22px; flex: 0 0 22px; display: flex; align-items: center; justify-content: center; border: 1px solid #c8cdd3; border-radius: 50%; background: #e8ebef; color: #45515f; font-size: 0.75em; font-weight: 700; }
+.redkern-presence-sb-user-main { min-width: 0; flex: 1; }
+.redkern-presence-sb-user-top, .redkern-presence-sb-user-tab, .redkern-presence-sb-claim-head { display: flex; align-items: center; gap: 5px; }
+.redkern-presence-sb-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.redkern-presence-sb-user-state { margin-left: auto; color: var(--red-ui-secondary-text-color); font-size: 0.78em; }
+.redkern-presence-sb-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #9aa2ac; }
+.redkern-presence-sb-dot.active { background: #48a782; }
+.redkern-presence-sb-user-tab { display: flex; align-items: center; gap: 5px; margin-top: 2px; padding: 0; border: 0; background: transparent; color: var(--red-ui-secondary-text-color); font: inherit; font-size: 0.84em; text-align: left; }
+.redkern-presence-sb-user-tab:not(:disabled) { cursor: pointer; }
+.redkern-presence-sb-user-tab:disabled { color: var(--red-ui-secondary-text-color); opacity: 1; }
+.redkern-presence-sb-dirty { margin-top: 3px; color: #8a5a00; font-size: 0.82em; line-height: 1.35; }
+.redkern-presence-sb-sub, .redkern-presence-sb-disabled { color: var(--red-ui-secondary-text-color); font-size: 0.86em; }
+.redkern-presence-sb-claims { display: grid; gap: 6px; }
+.redkern-presence-sb-claim { padding: 7px; border: 1px dashed #aab4c0; border-radius: 3px; }
+.redkern-presence-sb-claim-head { justify-content: space-between; font-weight: 600; }
+.redkern-presence-sb-claim-time { color: var(--red-ui-secondary-text-color); font-size: 0.78em; font-weight: 400; white-space: nowrap; }
+.redkern-presence-sb-claim-detail { margin-top: 3px; font-size: 0.82em; line-height: 1.35; overflow-wrap: anywhere; }
+.redkern-presence-sb-claim-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.redkern-presence-sb-footer { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--red-ui-secondary-border-color); background: var(--red-ui-secondary-background); }
+.redkern-presence-sb-footer-status { flex: 1; min-width: 0; color: var(--red-ui-secondary-text-color); font-size: 0.8em; line-height: 1.3; }
+.redkern-presence-sb-footer-status b { color: var(--red-ui-primary-text-color); }
+.redkern-presence-sb-primary { border-color: #4a5562 !important; background: #4a5562 !important; color: #fff !important; }
+.redkern-presence-sb-modal { min-width: 280px; max-width: 420px; }
+.redkern-presence-sb-modal-title { margin: 0 0 12px; font-size: 1.05em; }
+.redkern-presence-sb-form-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 8px; margin: 8px 0; }
+.redkern-presence-sb-form-row label { font-size: 0.9em; }
+.redkern-presence-sb-form-row input, .redkern-presence-sb-form-row select { box-sizing: border-box; width: 100%; min-width: 0; height: 28px; }
+.redkern-presence-sb-modal-note { color: var(--red-ui-secondary-text-color); font-size: 0.82em; line-height: 1.4; }
+.redkern-presence-sb-hours { display: flex; gap: 4px; }
+.redkern-presence-sb-hours label { display: flex; align-items: center; gap: 3px; padding: 3px 5px; border: 1px solid var(--red-ui-secondary-border-color); border-radius: 3px; font-size: 0.85em; }
 .redkern-presence-sb-disabled { display: none; padding: 6px; background: #fff3cd; color: #664d03; }
 .redkern-presence-banner { padding: 7px 12px; border-bottom: 1px solid #e0a800; background: #fff3cd; color: #664d03; font-weight: 600; }
 .redkern-presence-folder { margin: 5px 0 2px; color: var(--red-ui-secondary-text-color); font-size: 0.88em; font-weight: 600; }
@@ -90,11 +122,17 @@
         type: "redkern-presence",
         onadd: function () {
             const content = $('<div class="redkern-presence-sb"></div>');
-            const head = $('<div class="redkern-presence-sb-head"></div>').appendTo(content);
-            $("<b></b>").text(t("label")).appendTo(head);
-            const refresh = $('<button type="button" class="red-ui-button red-ui-button-small"><i class="fa fa-refresh"></i></button>').attr("title", t("refresh")).appendTo(head);
+            const summary = $('<div class="redkern-presence-sb-summary"></div>').appendTo(content);
+            const summaryLine = $('<div class="redkern-presence-sb-summary-line"></div>').appendTo(summary);
+            $('<span class="redkern-presence-sb-summary-title"></span>').text(t("sharedEditor")).appendTo(summaryLine);
+            const editorCount = $('<span class="redkern-presence-sb-count"></span>').appendTo(summaryLine);
+            $('<span class="redkern-presence-sb-mode"></span>').text(t("modeWarn")).appendTo(summaryLine);
+            const refresh = $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-refresh"><i class="fa fa-refresh"></i></button>')
+                .attr("title", t("refresh")).appendTo(summaryLine);
+            $('<div class="redkern-presence-sb-privacy"></div>').text(t("privacy")).appendTo(summary);
             const body = $('<div class="redkern-presence-sb-body"></div>').appendTo(content);
             const reason = $('<div class="redkern-presence-sb-disabled"></div>').appendTo(content);
+            const footer = $('<div class="redkern-presence-sb-footer"></div>').appendTo(content);
             const banner = $('<div class="redkern-presence-banner" role="status" aria-live="polite"></div>').hide();
             const workspace = $("#red-ui-workspace");
             const canvas = $("#red-ui-workspace-chart");
@@ -179,72 +217,88 @@
                 });
                 const active = activeTabId();
                 const claimsByTab = new Map((snapshot.claims || []).map(function (claim) { return [claim.tab, claim]; }));
-
-                const title = $('<div class="redkern-presence-sb-section"></div>').appendTo(body);
-                $("<b></b>").text(t("users")).appendTo(title);
                 const sessions = snapshot.sessions || [];
-                if (!sessions.length) $('<div class="redkern-presence-sb-sub"></div>').text(t("none")).appendTo(body);
+                const activeEditors = sessions.length;
+                editorCount.text(t(activeEditors === 1 ? "editorCountSingular" : "editorCount", { count: activeEditors }));
+
+                $('<div class="redkern-presence-sb-section"></div>').text(t("users")).appendTo(body);
+                const users = $('<div class="redkern-presence-sb-users"></div>').appendTo(body);
+                if (!sessions.length) $('<div class="redkern-presence-sb-sub"></div>').text(t("none")).appendTo(users);
                 groupByFolder(sessions, function (session) { return session.activeTab; }, folderByTab).forEach(function (group) {
-                    addFolderHeading(group.folder);
+                    addFolderHeading(group.folder, users);
                     group.items.forEach(function (session) {
-                        const row = $('<div class="redkern-presence-sb-row"></div>').appendTo(body);
-                        const dot = $('<span class="redkern-presence-sb-dot"></span>').appendTo(row);
-                        if (session.activeTab === active) dot.addClass("active");
-                        $('<b></b>').text(session.user).appendTo(row);
+                        const card = $('<div class="redkern-presence-sb-user"></div>').toggleClass("current", session.username === userName()).appendTo(users);
+                        const avatar = $('<span class="redkern-presence-sb-avatar"></span>').text(initials(session.user)).appendTo(card);
+                        const main = $('<div class="redkern-presence-sb-user-main"></div>').appendTo(card);
+                        const userTop = $('<div class="redkern-presence-sb-user-top"></div>').appendTo(main);
+                        $('<b class="redkern-presence-sb-user-name"></b>').text(session.user).appendTo(userTop);
+                        $('<span class="redkern-presence-sb-user-state"></span>').text(t("active")).appendTo(userTop);
+                        const userTab = $('<button type="button" class="redkern-presence-sb-user-tab"></button>').appendTo(main);
+                        const dot = $('<span class="redkern-presence-sb-dot"></span>').appendTo(userTab);
+                        if (session.activeTab) dot.addClass("active");
                         const tabName = session.activeTab ? (workspaces[session.activeTab] || session.activeTab) : t("noTab");
-                        $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-reveal"></button>')
-                            .text(tabName).prop("disabled", !session.activeTab)
+                        $("<span></span>").text(t("inTab", { tab: tabName })).appendTo(userTab);
+                        userTab.prop("title", t("openTab")).prop("disabled", !session.activeTab)
                             .on("click", function () { if (session.activeTab && RED.view) RED.view.reveal(session.activeTab); })
-                            .appendTo(row);
+                        const dirtyTabsForUser = session.dirtyTabs || [];
+                        if (dirtyTabsForUser.length) {
+                            const dirtyLabels = dirtyTabsForUser.map(function (tab) { return workspaces[tab] || tab; }).join(", ");
+                            $('<div class="redkern-presence-sb-dirty"></div>').text(t("undeployed", { tabs: dirtyLabels })).appendTo(main);
+                        }
                     });
                 });
 
-                $("<div class=\"redkern-presence-sb-section\"><b></b></div>").children("b").text(t("dirty")).parent().appendTo(body);
-                let dirtyCount = 0;
-                const dirtyItems = [];
-                (snapshot.sessions || []).forEach(function (session) {
-                    (session.dirtyTabs || []).forEach(function (tab) { dirtyItems.push({ session: session, tab: tab }); });
-                });
-                groupByFolder(dirtyItems, function (item) { return item.tab; }, folderByTab).forEach(function (group) {
-                    addFolderHeading(group.folder);
-                    group.items.forEach(function (item) {
-                        dirtyCount++;
-                        const row = $('<div class="redkern-presence-sb-row"></div>').appendTo(body);
-                        $('<span></span>').text(item.session.user + " · ").appendTo(row);
-                        $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-reveal"></button>')
-                            .text(workspaces[item.tab] || item.tab)
-                            .on("click", function () { if (RED.view) RED.view.reveal(item.tab); })
-                            .appendTo(row);
-                    });
-                });
-                if (!dirtyCount) $('<div class="redkern-presence-sb-sub"></div>').text(t("none")).appendTo(body);
-
-                $("<div class=\"redkern-presence-sb-section\"><b></b></div>").children("b").text(t("claims")).parent().appendTo(body);
+                $('<div class="redkern-presence-sb-section"></div>').text(t("claims")).appendTo(body);
                 const claims = snapshot.claims || [];
-                if (!claims.length) $('<div class="redkern-presence-sb-sub"></div>').text(t("noClaims")).appendTo(body);
+                const claimsList = $('<div class="redkern-presence-sb-claims"></div>').appendTo(body);
+                if (!claims.length) $('<div class="redkern-presence-sb-sub"></div>').text(t("noClaims")).appendTo(claimsList);
                 groupByFolder(claims, function (claim) { return claim.tab; }, folderByTab).forEach(function (group) {
-                    addFolderHeading(group.folder);
+                    addFolderHeading(group.folder, claimsList);
                     group.items.forEach(function (claim) {
-                        const row = $('<div class="redkern-presence-sb-row"></div>').appendTo(body);
-                        $('<b></b>').text(claim.owner).appendTo(row);
-                        $('<span class="redkern-presence-sb-sub"></span>').text(" · " + (workspaces[claim.tab] || claim.tab) + " · " + ttl(claim.expiresAt)).appendTo(row);
-                        $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-reveal"></button>')
-                            .text(t("open")).on("click", function () { if (RED.view) RED.view.reveal(claim.tab); }).appendTo(row);
+                        const card = $('<div class="redkern-presence-sb-claim"></div>').appendTo(claimsList);
+                        const claimHead = $('<div class="redkern-presence-sb-claim-head"></div>').appendTo(card);
+                        $('<span></span>').text(workspaces[claim.tab] || claim.tab).appendTo(claimHead);
+                        $('<span class="redkern-presence-sb-claim-time"></span>').text(ttl(claim.expiresAt)).appendTo(claimHead);
+                        const detailParts = [claim.owner];
+                        if (claim.ticket) detailParts.push(claim.ticket);
+                        if (claim.reason) detailParts.push(claim.reason);
+                        $('<div class="redkern-presence-sb-claim-detail"></div>').text(detailParts.join(" · ")).appendTo(card);
+                        const claimActions = $('<div class="redkern-presence-sb-claim-actions"></div>').appendTo(card);
+                        $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("openTab"))
+                            .on("click", function () { if (RED.view) RED.view.reveal(claim.tab); }).appendTo(claimActions);
+                        if (claim.ownerUsername === userName()) {
+                            $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("release"))
+                                .prop("disabled", !canClaim())
+                                .on("click", function () { releaseClaim(claim.tab); }).appendTo(claimActions);
+                        } else if (isAdmin()) {
+                            $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("override"))
+                                .prop("disabled", !canClaim())
+                                .on("click", function () { releaseClaim(claim.tab); }).appendTo(claimActions);
+                        }
                     });
                 });
 
-                const actions = $('<div class="redkern-presence-sb-actions"></div>').appendTo(body);
-                const claimBtn = $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("claim")).appendTo(actions).prop("disabled", !canClaim() || !active);
-                claimBtn.on("click", claimActive);
                 const activeClaim = active ? claimsByTab.get(active) : null;
-                if (activeClaim) {
-                    const canRelease = canClaim() &&
-                        (activeClaim.ownerUsername === userName() || isAdmin());
+                footer.empty();
+                const activeLabel = active ? (workspaces[active] || active) : t("noTab");
+                const status = !activeClaim ? t("noClaim") :
+                    activeClaim.ownerUsername === userName() ? t("yourClaim") : t("claimedBy", { owner: activeClaim.owner });
+                $('<div class="redkern-presence-sb-footer-status"></div>').text(t("youTabStatus", { tab: activeLabel, status: status })).appendTo(footer);
+                if (activeClaim && activeClaim.ownerUsername === userName()) {
                     $('<button type="button" class="red-ui-button red-ui-button-small"></button>').text(t("release"))
-                        .prop("disabled", !canRelease).appendTo(actions)
-                        .on("click", function () { releaseClaim(active); });
+                        .prop("disabled", !canClaim()).appendTo(footer).on("click", function () { releaseClaim(active); });
+                } else {
+                    $('<button type="button" class="red-ui-button red-ui-button-small redkern-presence-sb-primary"></button>')
+                        .text(t("claimThisTab")).prop("disabled", !canClaim() || !active || !!activeClaim)
+                        .appendTo(footer).on("click", claimActive);
                 }
                 updateWarningBanner();
+            }
+
+            function initials(name) {
+                return String(name || "?").trim().split(/\s+/).slice(0, 2).map(function (part) {
+                    return part.charAt(0).toUpperCase();
+                }).join("") || "?";
             }
 
             function groupByFolder(items, tabOf, folderByTab) {
@@ -258,8 +312,8 @@
                 return Array.from(groups.values());
             }
 
-            function addFolderHeading(folder) {
-                if (folder) $('<div class="redkern-presence-folder"></div>').text(folder).appendTo(body);
+            function addFolderHeading(folder, parent) {
+                if (folder) $('<div class="redkern-presence-folder"></div>').text(folder).appendTo(parent || body);
             }
 
             function foreignConflict(tab) {
@@ -292,35 +346,95 @@
                 const ms = Math.max(0, expiresAt - Date.now());
                 const hours = Math.floor(ms / 3600000);
                 const minutes = Math.floor((ms % 3600000) / 60000);
-                return hours ? hours + "h " + minutes + "m" : minutes + "m";
+                return hours ? t("hoursMinutesLeft", { hours: hours, minutes: minutes }) : t("minutesLeft", { minutes: minutes });
             }
 
             function claimActive() {
                 const tab = activeTabId();
                 if (!tab) return;
-                $.ajax({ url: "redkern/presence/claim", method: "POST", contentType: "application/json",
-                    data: JSON.stringify({ tab: tab, reason: "", ticket: null }) })
-                    .done(load)
-                    .fail(function (xhr) {
-                        const code = xhr.responseJSON && xhr.responseJSON.code;
-                        RED.notify(code === "CLAIMED" ? t("alreadyClaimed") : t("claimFailed"), "warning");
-                    });
+                openClaimDialog(tab);
+            }
+
+            function openClaimDialog(tab) {
+                const tabName = workspacesLabel(tab);
+                const dialog = $('<div class="redkern-presence-sb-modal" role="dialog" aria-modal="true"></div>');
+                $('<h3 class="redkern-presence-sb-modal-title"></h3>').text(t("claimTitle", { tab: tabName })).appendTo(dialog);
+                const reasonInput = $('<input type="text" maxlength="500">');
+                const ticketInput = $('<input type="text" placeholder="PROJ-123">');
+                const reasonRow = $('<div class="redkern-presence-sb-form-row"></div>').appendTo(dialog);
+                $("<label></label>").text(t("reasonLabel")).appendTo(reasonRow);
+                reasonInput.appendTo(reasonRow);
+                const ticketRow = $('<div class="redkern-presence-sb-form-row"></div>').appendTo(dialog);
+                $("<label></label>").text(t("ticketLabel") + " (" + t("optional") + ")").appendTo(ticketRow);
+                ticketInput.appendTo(ticketRow);
+                const durationRow = $('<div class="redkern-presence-sb-form-row"></div>').appendTo(dialog);
+                $("<label></label>").text(t("holdsFor")).appendTo(durationRow);
+                const durations = $('<div class="redkern-presence-sb-hours"></div>').appendTo(durationRow);
+                [1, 4, 8, 24].forEach(function (hours) {
+                    const label = $("<label></label>").appendTo(durations);
+                    $('<input type="radio" name="redkern-presence-ttl">').val(hours).prop("checked", hours === 4).appendTo(label);
+                    $("<span></span>").text(t("hours", { hours: hours })).appendTo(label);
+                });
+                $('<div class="redkern-presence-sb-modal-note"></div>').text(t("claimExpiryNote")).appendTo(dialog);
+                let modal;
+                modal = RED.notify(dialog, { modal: true, fixed: true, type: "info", buttons: [
+                    { text: t("cancel"), click: function () { modal.close(); } },
+                    { text: t("confirmClaim"), class: "primary", click: function () {
+                        const reasonText = String(reasonInput.val() || "").trim();
+                        const ticket = String(ticketInput.val() || "").trim();
+                        if (ticket && !/^[A-Z][A-Z0-9]+-\d+$/.test(ticket)) {
+                            RED.notify(t("invalidTicket"), "warning");
+                            return;
+                        }
+                        let ttlHours = 4;
+                        durations.find('input[type="radio"]').each(function () {
+                            if (this.checked) ttlHours = Number(this.value);
+                        });
+                        modal.close();
+                        $.ajax({ url: "redkern/presence/claim", method: "POST", contentType: "application/json",
+                            data: JSON.stringify({ tab: tab, reason: reasonText, ticket: ticket || null, ttlHours: ttlHours }) })
+                            .done(load)
+                            .fail(function (xhr) {
+                                const code = xhr.responseJSON && xhr.responseJSON.code;
+                                RED.notify(code === "CLAIMED" ? t("alreadyClaimed") : t("claimFailed"), "warning");
+                            });
+                    } }
+                ] });
             }
 
             function releaseClaim(tab) {
-                let reason = "";
                 const claim = (snapshot.claims || []).find(function (item) { return item.tab === tab; });
                 const adminRelease = claim && claim.ownerUsername !== userName() && isAdmin();
                 if (adminRelease) {
-                    reason = window.prompt(t("adminReleaseReason"), "");
-                    if (reason === null) return;
-                    if (!reason.trim()) {
-                        RED.notify(t("adminReleaseReasonRequired"), "warning");
-                        return;
-                    }
+                    openAdminReleaseDialog(tab);
+                    return;
                 }
+                sendRelease(tab, "", false);
+            }
+
+            function openAdminReleaseDialog(tab) {
+                const dialog = $('<div class="redkern-presence-sb-modal" role="dialog" aria-modal="true"></div>');
+                $('<h3 class="redkern-presence-sb-modal-title"></h3>').text(t("overrideTitle", { tab: workspacesLabel(tab) })).appendTo(dialog);
+                $('<p class="redkern-presence-sb-modal-note"></p>').text(t("adminReleaseReason")).appendTo(dialog);
+                const reasonInput = $('<input type="text" maxlength="500">').appendTo(dialog);
+                let modal;
+                modal = RED.notify(dialog, { modal: true, fixed: true, type: "warning", buttons: [
+                    { text: t("cancel"), click: function () { modal.close(); } },
+                    { text: t("override"), class: "primary", click: function () {
+                        const releaseReason = String(reasonInput.val() || "").trim();
+                        if (!releaseReason) {
+                            RED.notify(t("adminReleaseReasonRequired"), "warning");
+                            return;
+                        }
+                        modal.close();
+                        sendRelease(tab, releaseReason, true);
+                    } }
+                ] });
+            }
+
+            function sendRelease(tab, releaseReason, adminRelease) {
                 $.ajax({ url: adminRelease ? "redkern/presence/admin-claim" : "redkern/presence/claim", method: "DELETE", contentType: "application/json",
-                    data: JSON.stringify({ tab: tab, reason: reason }) })
+                    data: JSON.stringify({ tab: tab, reason: releaseReason }) })
                     .done(load)
                     .fail(function () { RED.notify(t("releaseFailed"), "warning"); });
             }

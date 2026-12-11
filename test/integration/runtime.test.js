@@ -141,6 +141,19 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
     user: { username: 'alice', displayName: 'Alice', permissions: ['redkern.presence.write'] }
   });
   assert.equal(claim.statusCode, 200);
+  const shortClaim = await invoke(first.routes, 'POST', '/redkern/presence/claim', {
+    headers: { 'content-type': 'application/json' },
+    body: { tab: 'tab-2', ttlHours: 1 },
+    user: { username: 'alice', displayName: 'Alice', permissions: ['redkern.presence.write'] }
+  });
+  assert.equal(shortClaim.statusCode, 200);
+  assert.ok(Math.abs(shortClaim.body.expiresAt - Date.now() - 60 * 60 * 1000) < 1000);
+  const invalidClaimTtl = await invoke(first.routes, 'POST', '/redkern/presence/claim', {
+    headers: { 'content-type': 'application/json' },
+    body: { tab: 'tab-3', ttlHours: 25 },
+    user: { username: 'alice', displayName: 'Alice', permissions: ['redkern.presence.write'] }
+  });
+  assert.equal(invalidClaimTtl.statusCode, 400);
   const conflictingClaim = await invoke(first.routes, 'POST', '/redkern/presence/claim', {
     headers: { 'content-type': 'application/json' },
     body: { tab: 'tab-1' },
@@ -148,7 +161,7 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
   });
   assert.equal(conflictingClaim.statusCode, 409);
   assert.match(conflictingClaim.body.error, /Alice/);
-  assert.equal((await loadClaims(userDir)).length, 1);
+  assert.equal((await loadClaims(userDir)).length, 2);
   runtime.close();
 
   const second = fakeRED({ userDir });
@@ -157,8 +170,8 @@ test('heartbeat uses server user and claim persists across runtime restart', asy
     user: { username: 'alice', permissions: ['redkern.presence.read'] }
   });
   assert.equal(snapshot.statusCode, 200);
-  assert.equal(snapshot.body.claims.length, 1);
-  assert.equal(snapshot.body.claims[0].ownerUsername, 'alice');
+  assert.equal(snapshot.body.claims.length, 2);
+  assert.equal(snapshot.body.claims.find((saved) => saved.tab === 'tab-1').ownerUsername, 'alice');
   restarted.close();
 });
 

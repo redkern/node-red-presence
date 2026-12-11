@@ -53,8 +53,9 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 
 ## 6. Claim
 
-- PRS-CL-1. `POST /redkern/presence/claim { tab, reason, ticket? }` ставить claim; на tab один claim. Повторний claim
-  власником продовжує TTL; claim на чужий tab дає 409 `CLAIMED` з власником. *Перевірка:* unit.
+- PRS-CL-1. `POST /redkern/presence/claim { tab, reason, ticket?, ttlHours? }` ставить claim; на tab один claim.
+  `ttlHours` обмежено 1-24, без нього діє налаштований TTL. Sidebar пропонує 1, 4, 8 або 24 години.
+  Повторний claim власником продовжує TTL; claim на чужий tab дає 409 `CLAIMED` з власником. *Перевірка:* unit.
 - PRS-CL-2. Claim знімається вручну (`DELETE`), після deploy власника, що містить зміни в цьому tab-і (за опцією,
   дефолт увімкнено), або за TTL. Користувач із правом `redkern.presence.admin` може зняти чужий claim з обов'язковою причиною.
   *Перевірка:* unit, integration.
@@ -77,12 +78,13 @@ Node.js ^22, ^24 or >=26; Node-RED >= 4.1.0 < 6.0.0.
 
 ## 8. Editor
 
-- PRS-UI-1. Sidebar «Presence»: користувачі, їхній активний tab, tabs з незадеплоєними змінами, claims з TTL;
-  кнопки claim/release для активного tab-а. Клік відкриває tab. *Перевірка:* рев'ю.
+- PRS-UI-1. Sidebar «Presence»: статус і кількість редакторів, картки користувачів з активним tab-ом та
+  незадеплоєними змінами, картки claims з TTL; форми claim з причиною, ticket і TTL, відкриття tab-а й адміністративне
+  перевизначення claim-а з обов'язковою причиною. *Перевірка:* рев'ю.
 - PRS-UI-2. Мітки на tab bar (ініціали, значок claim-у) лише як необов'язкова декорація без зміни структури DOM;
   якщо елемент tab-а не знайдено, нічого не відбувається. Основний інтерфейс у sidebar. *Перевірка:* рев'ю на NR 4.1 і 5.x.
 - PRS-UI-3. Інтеграція з `flow-folders`, якщо встановлено: у sidebar групування за папками. *Перевірка:* рев'ю.
-- PRS-UI-4. Вигляд за дизайн-кодом; рядки в message catalog (en-US, uk). *Перевірка:* `check:editor`.
+- PRS-UI-4. Вигляд за дизайн-кодом; рядки в message catalog (en-US). *Перевірка:* `check:editor`.
 
 ## 9. Відповідність стандартам
 
